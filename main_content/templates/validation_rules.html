@@ -1,0 +1,136 @@
+{% set single = validation_report.single_column if
+validation_report.single_column else {} %} {% set cross =
+validation_report.across_column if validation_report.across_column else {} %} {%
+set single_count = single | length %} {% set cross_count = cross | length %} {%
+set total_rules = single_count + cross_count %}
+
+<section class="report-section" id="{{ section_id }}">
+  <div class="section-header">
+    <span class="section-index">{{ number }}</span>
+    <h2 class="section-title">{{ title }}</h2>
+
+    <div style="margin-left: auto; display: flex">
+      {% if total_rules == 0 %}
+      <span class="badge badge--ok">No Issues</span>
+
+      {% else %}
+      <span class="badge badge--danger top-badge">
+        {{ total_rules }} Column{{ 's' if total_rules != 1 }} Affected
+      </span>
+      <span class="badge badge--warn">Requires Review</span>
+
+      {% endif %}
+    </div>
+  </div>
+
+  {% if total_rules == 0 %}
+
+  <div class="empty-state">
+    <span class="empty-state__icon">✓ </span>
+    All business rules satisfied. No violations detected.
+  </div>
+
+  {% else %}
+
+  <div class="summary-bar">
+    <div class="summary-stat">
+      <span class="summary-stat__label">In A Single Column</span>
+      <span
+        class="summary-stat__value {{ 'is-warn' if single_count > 0 else 'is-ok' }}"
+      >
+        {{ single_count }}
+      </span>
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat__label">Across Multiple Columns</span>
+      <span
+        class="summary-stat__value {{ 'is-warn' if cross_count > 0 else 'is-ok' }}"
+      >
+        {{ cross_count }}
+      </span>
+    </div>
+  </div>
+
+  {% if single %}
+  <p class="subsection-label">Single Column Issues — {{ single_count }}</p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 25%">Column</th>
+        <th style="width: 35%">Rule</th>
+        <th style="width: 15%">Sample</th>
+        <th style="width: 25%">Invalid %</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for col, item in single.items() %}
+      <tr>
+        <td class="mono">{{ col }}</td>
+        <td class="muted">{{ item.rule }}</td>
+        <td class="mono">
+          {% if item.sample_rows %} {% set val = item.sample_rows[0] %}
+          <span class="variant-chip variant-chip--danger">
+            {% if val is mapping %}{{ val | tojson }}{% else %}{{ val }}{% endif
+            %}
+          </span>
+          {% else %} — {% endif %}
+        </td>
+        <td>
+          <div class="progress-wrap">
+            <span>{{ item.invalid_percentage }}%</span>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %} {% if cross %}
+  <p
+    class="subsection-label"
+    {%
+    if
+    single
+    %}style="margin-top:1.4rem"
+    {%
+    endif
+    %}
+  >
+    Cross-Column Rules — {{ cross_count }}
+  </p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 30%">Rule</th>
+        <th style="width: 25%">Columns</th>
+        <th style="width: 15%">Sample</th>
+        <th style="width: 30%">Impact</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for key, item in cross.items() %}
+      <tr>
+        <td class="muted">{{ item.rule }}</td>
+        <td class="mono">
+          {% for c in item.columns %}
+          <span class="variant-chip">{{ c }}</span>
+          {% endfor %}
+        </td>
+        <td class="mono">
+          {% if item.sample_rows %} {% set val = item.sample_rows[0] %}
+          <span class="variant-chip variant-chip--danger">
+            {% if val is mapping %}{{ val | tojson }}{% else %}{{ val }}{% endif
+            %}
+          </span>
+          {% else %} — {% endif %}
+        </td>
+        <td>
+          <div class="progress-wrap">
+            <span>{{ item.invalid_percentage }}%</span>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %} {% endif %}
+</section>

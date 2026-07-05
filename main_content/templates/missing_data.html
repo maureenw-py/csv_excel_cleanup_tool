@@ -1,0 +1,138 @@
+{% set total_missing = missing_report.dataset_summary.total_missing_values %} {%
+set total_pct = missing_report.dataset_summary.percentage_missing %} {% set
+column_analysis = missing_report.column_summary.column_analysis %} {% set
+dropped_cols = missing_report.column_summary.columns_dropped %} {% set
+filled_cols = filled_in_report | length if filled_in_report else 0 %} {% set
+total_columns = column_analysis | length %}
+
+<section class="report-section" id="{{ section_id }}">
+  <div class="section-header">
+    <span class="section-index">{{ number }}</span>
+    <h2 class="section-title">{{ title }}</h2>
+
+    <div style="margin-left: auto; display: flex">
+      {% if total_missing == 0 %}
+      <span class="badge badge--ok">No Issues</span>
+
+      {% else %}
+      <span class="badge badge--warn top-badge">
+        {{ total_columns }} Column{{ 's' if total_columns != 1 }} Affected
+      </span>
+
+      {% if dropped_cols or filled_cols > 0 %}
+      <span class="badge badge--ok">Auto-Resolved</span>
+      {% else %}
+      <span class="badge badge--warn">Requires Review</span>
+      {% endif %} {% endif %}
+    </div>
+  </div>
+
+  {% if total_missing == 0 %}
+
+  <div class="empty-state">
+    <span class="empty-state__icon">✓ </span>
+    No missing values detected across the dataset.
+  </div>
+
+  {% else %}
+
+  <div class="summary-bar">
+    <div class="summary-stat">
+      <span class="summary-stat__label">Total Missing</span>
+      <span
+        class="summary-stat__value {% if total_missing < 20 %}is-low {% elif total_missing < 50 %}is-warn {% else %}is-danger{% endif %}"
+        >{{ total_missing }}</span
+      >
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat__label">Dataset Impact</span>
+      <span
+        class="summary-stat__value {% if total_pct < 10 %}is-low {% elif total_pct < 15 %}is-warn {% else %}is-danger{% endif %}"
+        >{{ total_pct }}%</span
+      >
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat__label">Columns Affected</span>
+      <span class="summary-stat__value">{{ total_columns }}</span>
+    </div>
+  </div>
+
+  <p class="subsection-label">
+    Missingness — {{ total_columns }} column{{ 's' if total_columns != 1 }}
+  </p>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 25%">Column</th>
+        <th style="width: 25%">Missing</th>
+        <th style="width: 25%">Impact</th>
+        <th style="width: 25%">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for col, item in column_analysis.items() %}
+      <tr>
+        <td class="mono">{{ col }}</td>
+        <td class="mono">{{ item.missing_values }}</td>
+        <td>
+          <span
+            class="progress-label {% if item.percentage_missing < 10 %}is-low {% elif item.percentage_missing < 15 %}is-mid {% else %}is-high{% endif %}"
+            >{{ item.percentage_missing }}%</span
+          >
+        </td>
+        <td>
+          <span
+            class="badge {% if item.exceeds_threshold %}badge--danger {% else %}badge--warn{% endif %}"
+          >
+            {{ 'drop candidate' if item.exceeds_threshold else item.action_taken
+            }}
+          </span>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if filled_in_report %}
+  <p class="subsection-label" style="margin-top: 1.4rem">
+    Filled Values — {{ filled_cols }} column{{ 's' if filled_cols != 1 }}
+  </p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 25%">Column</th>
+        <th style="width: 20%">Filled</th>
+        <th style="width: 20%">Coverage</th>
+        <th style="width: 35%">Sample</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for col, item in filled_in_report.items() %}
+      <tr>
+        <td class="mono">{{ col }}</td>
+        <td class="mono">{{ item.filled_count }}</td>
+        <td class="mono">{{ item.percentage_filled | round(2) }}%</td>
+        <td>
+          {% for s in item.sample %}
+          <span class="variant-chip">{{ s.index }} → {{ s.new_value }}</span>
+          {% endfor %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %} {% if dropped_cols %}
+  <div class="action-row">
+    <span class="action-row__label">Columns Dropped</span>
+    <span class="badge badge--danger">
+      {{ dropped_cols | length }} removed
+    </span>
+  </div>
+  {% endif %} {% if not dropped_cols or not filled_in_report %}
+  <div class="auto-fix-banner">
+    <span class="auto-fix-banner__icon">✪</span>
+    Automatic correction is available for this issue.
+  </div>
+  {% endif %}{% endif %}
+</section>

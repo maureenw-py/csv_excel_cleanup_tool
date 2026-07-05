@@ -1,0 +1,195 @@
+{% set sparse_report = {} %} {% set constant_report = {} %} {% for col, item in
+sparse_constant_report.items() %} {% if item.detected_type == 'constant' %}{%
+set _ = constant_report.update({col: item}) %}{% else %}{% set _ =
+sparse_report.update({col: item}) %}{% endif %} {% endfor %} {% set sparse_count
+= sparse_report | length %} {% set constant_count = constant_report | length %}
+{% set mixed_count = mixed_type_report | length %} {% set total_issues =
+sparse_count + constant_count + mixed_count %} {% if total_issues == 0 %} {% set
+status_label = "No Issues" %} {% set status_class = "badge--ok" %} {% else %} {%
+set status_label = "Requires Review" %} {% set status_class = "badge--warn" %}
+{% endif %}
+
+<section class="report-section" id="{{ section_id }}">
+  <div class="section-header">
+    <span class="section-index">{{ number }}</span>
+    <h2 class="section-title">{{ title }}</h2>
+
+    <div style="margin-left: auto; display: flex">
+      {% if total_issues == 0 %}
+      <span class="badge {{ status_class }}">{{ status_label }}</span>
+      {% else %}
+      <span class="badge badge--warn top-badge">
+        {{ total_issues }} Column{{ 's' if total_issues != 1 }} Affected
+      </span>
+      <span class="badge {{ status_class }}">{{ status_label }}</span>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if total_issues == 0 %}
+
+  <div class="empty-state">
+    <span class="empty-state__icon">✓ </span>
+    No structural issues detected. Columns exhibit consistent distributions and
+    types.
+  </div>
+
+  {% else %}
+
+  <div class="summary-bar">
+    <div class="summary-stat">
+      <span class="summary-stat__label">Sparse Columns</span>
+      <span
+        class="summary-stat__value {{ 'is-warn' if sparse_count > 0 else 'is-ok' }}"
+      >
+        {{ sparse_count }}
+      </span>
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat__label">Constant Columns</span>
+      <span
+        class="summary-stat__value {{ 'is-warn' if constant_count > 0 else 'is-ok' }}"
+      >
+        {{ constant_count }}
+      </span>
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat__label">Mixed Type Columns</span>
+      <span
+        class="summary-stat__value {{ 'is-danger' if mixed_count > 0 else 'is-ok' }}"
+      >
+        {{ mixed_count }}
+      </span>
+    </div>
+  </div>
+
+  {% if sparse_report %}
+  <p class="subsection-label">Sparse Columns — {{ sparse_count }}</p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 30%">Column</th>
+        <th style="width: 30%">Confidence</th>
+        <th style="width: 40%">Suggested Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for col, item in sparse_report.items() %}
+      <tr>
+        <td class="mono">{{ col }}</td>
+        <td>
+          <div class="conf-wrap">
+            <div class="conf-bar">
+              <div
+                class="conf-bar__fill {% if item.confidence >= 0.8 %}is-high {% elif item.confidence >= 0.5 %}is-mid {% else %}is-low{% endif %}"
+                style="width: {{ (item.confidence) | round(0) }}%"
+              ></div>
+            </div>
+            <span class="conf-label">{{ (item.confidence) | round(0) }}%</span>
+          </div>
+        </td>
+        <td>
+          <span class="badge badge--warn">removal</span>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %} {% if constant_report %}
+  <p
+    class="subsection-label"
+    {%
+    if
+    sparse_report
+    %}style="margin-top:1.4rem"
+    {%
+    endif
+    %}
+  >
+    Constant Columns — {{ constant_count }}
+  </p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 30%">Column</th>
+        <th style="width: 30%">Confidence</th>
+        <th style="width: 40%">Suggested Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for col, item in constant_report.items() %}
+      <tr>
+        <td class="mono">{{ col }}</td>
+        <td>
+          <div class="conf-wrap">
+            <div class="conf-bar">
+              <div
+                class="conf-bar__fill {% if item.confidence >= 0.8 %}is-high {% elif item.confidence >= 0.5 %}is-mid {% else %}is-low{% endif %}"
+                style="width: {{ (item.confidence) | round(0) }}%"
+              ></div>
+            </div>
+            <span class="conf-label">{{ (item.confidence) | round(0) }}%</span>
+          </div>
+        </td>
+        <td>
+          <span class="badge badge--warn">removal</span>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %} {% if mixed_type_report %}
+  <p
+    class="subsection-label"
+    {%
+    if
+    sparse_report
+    or
+    constant_report
+    %}style="margin-top:1.4rem"
+    {%
+    endif
+    %}
+  >
+    Mixed-Type Columns — {{ mixed_count }}
+  </p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 25%">Column</th>
+        <th style="width: 20%">Target Type</th>
+        <th style="width: 20%">Unconverted</th>
+        <th style="width: 35%">Suggested Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for col, item in mixed_type_report.items() %}
+      <tr>
+        <td class="mono">{{ col }}</td>
+        <td class="mono">{{ item.detected_type }}</td>
+        <td class="mono">
+          {{ item.unconverted_values | length if item.unconverted_values else 0
+          }}
+        </td>
+        <td>
+          <span class="badge badge--warn">requires review</span>
+        </td>
+      </tr>
+      {% if item.unconverted_values %}
+      <tr class="detail-row">
+        <td colspan="4">
+          <span class="detail-label">Invalid Values</span>
+          {% for val in item.unconverted_values[:6] %}
+          <span class="variant-chip variant-chip--danger">{{ val }}</span>
+          {% endfor %} {% if item.unconverted_values | length > 6 %}
+          <span class="variant-chip"
+            >+{{ item.unconverted_values | length - 6 }} more</span
+          >
+          {% endif %}
+        </td>
+      </tr>
+      {% endif %} {% endfor %}
+    </tbody>
+  </table>
+  {% endif %} {% endif %}
+</section>

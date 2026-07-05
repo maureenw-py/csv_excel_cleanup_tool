@@ -1,0 +1,63 @@
+<section
+  class="report-section report-section--parent break-before-page"
+  id="{{ section_id }}"
+>
+  <div class="section-header section-header--parent">
+    <h2>{{ number }} {{ title }}</h2>
+  </div>
+
+  <p class="scope-label" style="margin-top: 1rem">Scope</p>
+  <p
+    style="
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.7;
+      max-width: 72ch;
+    "
+  >
+    Analysis is limited to the data received from the client. No external data
+    sources, prior versions, or supplementary context were considered.
+  </p>
+
+  <p class="scope-label">All Checks</p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 30%">Check</th>
+        <th style="width: 50%">Description</th>
+        <th style="width: 20%">Auto-Correct</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% set checks = [ ("Non-standard / Duplicate Headers", "Detects malformed,
+      blank, or repeated column names.", true), ("Duplicate Rows", "Identifies
+      fully or partially duplicated records.", true), ("Inconsistent Casing &
+      Whitespace", "Normalises cell values with mixed casing or extraneous
+      whitespace.", true), ("Data Type Correction", "Re-casts columns mis-typed
+      by Excel (e.g. numeric fields stored as text).", true), ("Format
+      Validation", "Validates URL, email, and phone number patterns.", true),
+      ("Sparse Columns", "Flags columns whose fill-rate falls below a defined
+      threshold.", true), ("Constant Columns", "Identifies columns that carry a
+      single value throughout.", true), ("Mixed-Type Columns", "Detects columns
+      containing heterogeneous data types.", true), ("Missing Data", "Quantifies
+      and locates null or empty values per column.", true), ("Invalid Data",
+      "Rule-based checks (e.g. negative ages, discount exceeding price).",
+      false), ("Statistical Outliers", "Either Z-score or IQR method applied to
+      numeric columns.", true), ] %} {% for name, desc, auto in checks %}
+      <tr>
+        <td class="mono">{{ name }}</td>
+        <td class="muted" style="font-size: 12px; line-height: 1.55">
+          {{ desc }}
+        </td>
+        <td>
+          {% if auto %}
+          <span class="badge badge--ok">Available</span>
+          {% else %}
+          <span class="badge badge--neutral">Manual</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>

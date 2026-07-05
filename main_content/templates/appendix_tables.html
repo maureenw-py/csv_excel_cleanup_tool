@@ -1,0 +1,157 @@
+{% set has_changes = change_context is defined and change_context and
+change_context.has_changes %} {% set has_issues = issues_context is defined and
+issues_context.has_issues %}
+
+<section class="report-section" id="{{ section_id }}">
+  <div class="section-header">
+    <span class="section-index">{{ number }}</span>
+    <h2 class="section-title">{{ title }}</h2>
+
+    {% if issues_context.total_issues > 0 %}
+    <span class="badge badge--warn" style="margin-left: auto">
+      {{ "{:,}".format(issues_context.total_issues) }} Findings
+    </span>
+    {% else %}
+    <span class="badge badge--ok" style="margin-left: auto">No Issues </span>
+    {% endif %}
+  </div>
+
+  {% if not has_changes and not has_issues %}
+
+  <div class="empty-state">
+    <span class="empty-state__icon">✓ </span>
+    No data quality issues or corrective actions were recorded for this dataset.
+  </div>
+
+  {% else %}
+
+  <div class="summary-bar">
+    <div class="summary-stat">
+      <span class="summary-stat__label">Columns Affected</span>
+
+      <span
+        class="summary-stat__value {% if issues_context.columns_affected < 5 %}is-low {% elif issues_context.columns_affected < 10 %}is-warn {% else %}is-danger{% endif %}"
+      >
+        {{ issues_context.columns_affected if has_issues else 0 }}
+      </span>
+    </div>
+
+    <div class="summary-stat">
+      <span class="summary-stat__label">Remaining Issues</span>
+
+      <span
+        class="summary-stat__value {% if issues_context.total_issues < 20 %}is-low {% elif issues_context.total_issues < 50 %}is-warn {% else %}is-danger{% endif %}"
+      >
+        {{ "{:,}".format(issues_context.total_issues) if has_issues else 0 }}
+      </span>
+    </div>
+
+    <div class="summary-stat">
+      <span class="summary-stat__label">Changes Made</span>
+
+      <span
+        class="summary-stat__value {{ 'is-ok' if has_changes else 'is-neutral' }}"
+      >
+        {{ "{:,}".format(change_context.total_changes) if has_changes else 0 }}
+      </span>
+    </div>
+  </div>
+
+  {% if has_changes %}
+
+  <div class="subsection-label"><h5>Executive Change Log</h5></div>
+
+  <table class="change-table">
+    <thead>
+      <tr>
+        <th style="width: 14%">Column</th>
+        <th style="width: 14%">Issue Type</th>
+        <th style="width: 28%">Rule Applied</th>
+        <th style="width: 12%">Affected</th>
+        <th style="width: 16%">Example Before</th>
+        <th style="width: 16%">Example After</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for row in change_context.rows %}
+
+      <tr>
+        <td class="mono">
+          {% if row.columns_affected | length == 1 %} {{ row.columns_affected[0]
+          }} {% else %} {% for col in row.columns_affected %}
+          <span class="variant-chip">{{ col }}</span> {% endfor %} {% endif %}
+        </td>
+
+        <td>{{ row.issue_type }}</td>
+
+        <td>
+          <span class="badge badge--ok"> {{ row.rule | capitalize}} </span>
+        </td>
+
+        <td class="mono">{{ "{:,}".format(row.rows_affected) }}</td>
+
+        <td class="mono muted">
+          {% if row.example_before in [none, ""] %} — {% else %} {{
+          row.example_before }} {% endif %}
+        </td>
+
+        <td class="mono">
+          {% if row.example_after in [none, ""] %} — {% else %} {{
+          row.example_after }} {% endif %}
+        </td>
+      </tr>
+
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% endif %} {% if has_issues %}
+
+  <div class="subsection-label"><h5>Executive Issue Log</h5></div>
+
+  <table class="info-table">
+    <thead>
+      <tr>
+        <th style="width: 30%">Issue Type</th>
+        <th style="width: 15%">Total Count</th>
+        <th style="width: 55%">Sample Cells</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for row in issues_context.rows %}
+
+      <tr>
+        <td>
+          <span class="badge badge--warn"> {{ row.issue_type }} </span>
+        </td>
+
+        {% set count = row.total_count | int %}
+        <td
+          class="mono {% if count < 10 %}is-low{% elif count < 50 %}is-warn{% else %}is-danger{% endif %}"
+        >
+          {{ count }}
+        </td>
+
+        <td class="mono">
+          {% if row.sample_cells %} {{ row.sample_cells | join(", ") }} {% if
+          row.total_count > 4 %}
+          <span class="muted">
+            (+{{ "{:,}".format(row.total_count - 4) }} more)
+          </span>
+          {% endif %} {% elif row.sample_rows %} {{ row.sample_rows | join(", ")
+          }} {% if row.total_count > 4 %}
+          <span class="muted">
+            (+{{ "{:,}".format(row.total_count - 4) }} more)
+          </span>
+          {% endif %} {% else %} — {% endif %}
+        </td>
+      </tr>
+
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% endif %} {% endif %}
+</section>

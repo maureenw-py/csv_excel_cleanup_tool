@@ -1,0 +1,106 @@
+{% set pct = (report.percentage_of_dataset * 100) | round(1) %} {% set pct_disp
+= pct | string + "%" %} {% set has_dupes = report.duplicate_rows > 0 %} {% if
+pct < 1 %}{% set severity = "ok" %} {% elif pct <= 5 %}{% set severity = "warn"
+%} {% else %}{% set severity = "danger" %}{% endif %}
+
+<section class="report-section" id="{{ section_id }}">
+  <div class="section-header">
+    <span class="section-index">{{ number }}</span>
+    <h2 class="section-title">{{ title }}</h2>
+
+    <div style="margin-left: auto; display: flex">
+      {% if not has_dupes %}
+      <span class="badge badge--ok">No Issues</span>
+
+      {% else %}
+      <span class="badge badge--warn top-badge">
+        {{ report.duplicate_rows }} Row{{ 's' if report.duplicate_rows != 1 }}
+        Affected
+      </span>
+
+      {% if report.action_taken == 'dropped' %}
+      <span class="badge badge--ok">Auto-Resolved</span>
+      {% else %}
+      <span class="badge badge--warn">Requires Review</span>
+      {% endif %} {% endif %}
+    </div>
+  </div>
+
+  {% if not has_dupes %}
+
+  <div class="empty-state">
+    <span class="empty-state__icon">✓ </span>
+    No duplicate rows detected across {{ "{:,}".format(report.total_rows) }}
+    records.
+  </div>
+
+  {% else %}
+
+  <div class="summary-bar">
+    <div class="summary-stat">
+      <span class="summary-stat__label">Total Rows</span>
+      <span class="summary-stat__value"
+        >{{ "{:,}".format(report.total_rows) }}</span
+      >
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat__label">Duplicate Rows</span>
+      <span class="summary-stat__value is-{{ severity }}"
+        >{{ "{:,}".format(report.duplicate_rows) }}</span
+      >
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat__label">Duplicate Percentage</span>
+      <span class="summary-stat__value is-{{ severity }}">{{ pct_disp }}</span>
+    </div>
+  </div>
+
+  {% if report.top_duplicate_rows %}
+  <div class="duplicate-rows">
+    <span class="duplicate-rows__label">Sample Duplicate Rows</span>
+    {% for dup in report.top_duplicate_rows %} {% set unique_headers =
+    dup.headers | unique | list %} {% set shown_headers = unique_headers[:5] %}
+    {% set remaining = unique_headers | length - shown_headers | length %}
+    <div class="duplicate-row-card">
+      <div class="duplicate-row-card__header">
+        <span class="duplicate-row-card__index"
+          >Duplicate {{ loop.index }}</span
+        >
+        <span class="badge badge--warn"
+          >{{ "{:,}".format(dup.occurrences) }} Occurrence{{ 's' if
+          dup.occurrences != 1 }}</span
+        >
+      </div>
+      <table class="duplicate-row-card__table">
+        <thead>
+          <tr>
+            {% for col in shown_headers %}
+            <th>{{ col }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            {% for col in shown_headers %}
+            <td>{{ dup.row[col] }}</td>
+            {% endfor %}
+          </tr>
+        </tbody>
+      </table>
+      {% if remaining > 0 %}
+      <span class="duplicate-row-card__more"
+        >+{{ remaining }} more column{{ 's' if remaining != 1 }}</span
+      >
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  {% endif %} {% if report.action_taken != 'dropped' %}
+  <div class="auto-fix-banner">
+    <span class="auto-fix-banner__icon">✪</span>
+    Automatic correction is available for this issue.
+  </div>
+
+  {% endif %} {% endif %}
+</section>

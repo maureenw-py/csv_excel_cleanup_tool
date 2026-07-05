@@ -1,0 +1,14 @@
+cover_page:
+  client_name: "Your Company Name"
+  dataset_name: "Your Dataset Name"
+
+report_overview:
+  summary: "Your report overview summary here"
+
+sheets:
+  - name: "Customers"
+    summary: "Summary for Sheet1"
+  - name: "Sheet2"
+    summary: "Summary for Sheet2"
+  - name: "Sheet3"
+    summary: "Summary for Sheet3"

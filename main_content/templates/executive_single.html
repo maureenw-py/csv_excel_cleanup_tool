@@ -1,0 +1,55 @@
+<div class="report-section report-section--parent" id="{{ section_id }}">
+  <div class="section-header section-header--parent">
+    <h2>{{ number }} {{ title }}</h2>
+  </div>
+
+  <div class="r-stats">
+    <div class="r-stat">
+      <span class="r-stat-label">Dataset</span>
+      <span class="r-stat-sheet-name">{{ sheet.name }}</span>
+    </div>
+    <div class="r-stat">
+      <span class="r-stat-label">Health Score</span>
+      <div class="r-stat-big {{ sheet.health_class }}">
+        {{ sheet.score | round | int }}
+      </div>
+    </div>
+    <div class="r-stat">
+      <span class="r-stat-label">Overall Health</span>
+      <span class="big-badge {{ sheet.badge_class }}"
+        >{{ sheet.health_label }}</span
+      >
+    </div>
+  </div>
+
+  <div class="scope-label">Issues Found</div>
+
+  <div class="r-issues">
+    {% if sheet.pcts %} {% for issue, pct in sheet.pcts.items() %} {% set sev =
+    pct_fill_class(pct) %}
+    <div class="r-issue">
+      <div class="r-issue-bar r-issue-bar--{{ sev }}"></div>
+      <div class="r-issue-pct r-issue-pct--{{ sev }}">
+        {{ (pct * 100) | round(1) }}%
+      </div>
+      <div class="r-issue-label">{{ issue_labels.get(issue, issue) }}</div>
+    </div>
+    {% endfor %} {% else %}
+    <div class="empty-state">
+      <span class="empty-state__icon">✓ </span> No issues detected.
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="scope-label">Summary</div>
+
+  <p class="r-summary">{{ summary }}</p>
+
+  <div class="notes-block">
+    <p>
+      <strong>Note:</strong>
+      A full issue list with cell references is in a separate sheet in the
+      delivered file.
+    </p>
+  </div>
+</div>

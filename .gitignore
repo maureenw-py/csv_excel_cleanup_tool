@@ -1,0 +1,9 @@
+main_content/.env
+main_content/__pycache__/
+main_content/cleaned_data/
+main_content/html_reports/
+main_content/original_data/
+main_content/pdf_reports/
+main_content/plots/
+.venv
+.DS_Store

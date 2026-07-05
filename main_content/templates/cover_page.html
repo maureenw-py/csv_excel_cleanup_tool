@@ -1,0 +1,71 @@
+<div id="cover">
+  <div class="cover-sidebar">
+    <div class="cover-sidebar-watermark">DQ</div>
+
+    <div>
+      <svg
+        class="cover-grid-icon"
+        aria-hidden="true"
+        width="36"
+        height="36"
+        viewBox="0 0 36 36"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <rect x="0" y="0" width="10" height="10" rx="1.5" fill="#4e90d6" />
+        <rect x="13" y="0" width="10" height="10" rx="1.5" fill="#4e90d6" />
+        <rect x="26" y="0" width="10" height="10" rx="1.5" fill="#4e90d6" />
+        <rect x="0" y="13" width="10" height="10" rx="1.5" fill="#4e90d6" />
+        <rect x="13" y="13" width="10" height="10" rx="1.5" fill="#4e90d6" />
+        <rect x="26" y="13" width="10" height="10" rx="1.5" fill="#4e90d6" />
+        <rect x="0" y="26" width="10" height="10" rx="1.5" fill="#4e90d6" />
+        <rect x="13" y="26" width="10" height="10" rx="1.5" fill="#4e90d6" />
+        <rect x="26" y="26" width="10" height="10" rx="1.5" fill="#4e90d6" />
+      </svg>
+      <div class="cover-sidebar-rule"></div>
+    </div>
+  </div>
+
+  <div class="cover-main">
+    <div>
+      <span class="cover-eyebrow">Audit Report</span>
+      <h1 class="cover-title">Spreadsheet Health Review</h1>
+      <div class="cover-accent-bar">
+        <span
+          class="cover-accent-bar__seg"
+          style="width: 70px; background: #1a2744"
+        ></span>
+        <span
+          class="cover-accent-bar__seg"
+          style="width: 30px; background: #4e90d6"
+        ></span>
+        <span
+          class="cover-accent-bar__seg"
+          style="width: 15px; background: #e2e4e9"
+        ></span>
+      </div>
+    </div>
+
+    <div>
+      <div class="cover-meta-grid">
+        <div class="cover-meta-item">
+          <span class="cover-meta-item__label">Client</span>
+          <span class="cover-meta-item__value">{{ client_name }}</span>
+        </div>
+        <div class="cover-meta-item">
+          <span class="cover-meta-item__label">Dataset</span>
+          <span class="cover-meta-item__value">{{ dataset_name }}</span>
+        </div>
+        <div class="cover-meta-item">
+          <span class="cover-meta-item__label">Report Date</span>
+          <span class="cover-meta-item__value">{{ report_date }}</span>
+        </div>
+      </div>
+
+      <div class="cover-footer">
+        <p class="cover-footer__prepared">
+          Prepared by <strong>Maureen Wowo</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

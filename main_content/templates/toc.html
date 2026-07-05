@@ -1,0 +1,22 @@
+{% macro render_toc(nodes, level=1) %} {% for node in nodes %}
+
+<div class="toc-item toc-item--level-{{ level }}">
+  <a class="toc-item__link" href="#{{ node.id }}">
+    <span class="toc-item__number">{{ node.number }}</span>
+
+    <span class="toc-item__title"> {{ node.title }} </span>
+
+    <span class="toc-item__dots" aria-hidden="true"></span>
+  </a>
+</div>
+
+{% if node.children %} {{ render_toc(node.children, level + 1) }} {% endif %} {%
+endfor %} {% endmacro %}
+
+<section class="report-section toc-section" id="table-of-contents">
+  <div class="section-header section-header--parent">
+    <h2>Table of Contents</h2>
+  </div>
+
+  {{ render_toc(structure) }}
+</section>

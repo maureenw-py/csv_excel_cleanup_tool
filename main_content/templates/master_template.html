@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Data Quality Audit Report</title>
+
+    <style>
+      {{ css_content | safe }}
+    </style>
+  </head>
+
+  <body>
+    <section class="cover-page">{{ cover_page | safe }}</section>
+
+    <section class="table-of-contents page-break">
+      {{ table_of_contents | safe }}
+    </section>
+
+    <main class="report-body">{{ body_content | safe }}</main>
+  </body>
+</html>

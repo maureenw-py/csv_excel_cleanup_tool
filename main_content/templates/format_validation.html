@@ -1,0 +1,131 @@
+{% set total_columns = normalised_report | length %} {% set corrected_columns =
+normalised_report.values() | selectattr("status", "equalto", "auto-resolved") |
+list | length %} {% set requires_review_count = normalised_report.values() |
+selectattr("status", "equalto", "requires review") | list | length %}
+
+<section class="report-section" id="{{ section_id }}">
+  <div class="section-header">
+    <span class="section-index">{{ number }}</span>
+    <h2 class="section-title">{{ title }}</h2>
+
+    <div style="margin-left: auto; display: flex">
+      {% if total_columns == 0 %}
+
+      <span class="badge badge--ok">No Issues</span>
+
+      {% else %}
+
+      <span class="badge badge--warn top-badge">
+        {{ total_columns }} Column{{ 's' if total_columns != 1 }} Affected
+      </span>
+
+      {% if requires_review_count > 0 %}
+      <span class="badge badge--warn">Requires Review</span>
+      {% elif corrected_columns > 0 %}
+      <span class="badge badge--ok">Auto-Resolved</span>
+      {% endif %} {% endif %}
+    </div>
+  </div>
+
+  {% if total_columns == 0 %}
+
+  <div class="empty-state">
+    <span class="empty-state__icon">✓</span>
+    No findings to report. All checks passed without issue.
+  </div>
+
+  {% else %}
+
+  <div class="summary-bar">
+    <div class="summary-stat">
+      <span class="summary-stat__label">Affected Columns</span>
+      <span class="summary-stat__value">{{ total_columns }}</span>
+    </div>
+
+    <div class="summary-stat">
+      <span class="summary-stat__label">Corrected Columns</span>
+      <span class="summary-stat__value is-ok"> {{ corrected_columns }} </span>
+    </div>
+  </div>
+
+  <p class="subsection-label">Format Standardisation</p>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 18%">Column</th>
+        <th style="width: 10%">Cells</th>
+        <th style="width: 33%">Sample — Before</th>
+        <th style="width: 6%"></th>
+        <th style="width: 33%">Sample — After</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for col, item in normalised_report.items() %} {% set changes =
+      item.conversion_audit.changes if item.conversion_audit else [] %} {% set
+      sample = changes[0] if changes else none %}
+
+      <tr>
+        <td class="mono" rowspan="{{ [changes | length, 1] | max }}">
+          {{ col }}
+        </td>
+        <td
+          class="mono"
+          rowspan="{{ [changes | length, 1] | max }}"
+          style="color: var(--ink-muted)"
+        >
+          {{ "{:,}".format(item.affected_cells or 0) }}
+        </td>
+        {% if sample %}
+        <td class="mono" style="color: var(--ink-muted)">
+          {{ (sample.original or '')|string|truncate(40, true, '…') }}
+        </td>
+        <td class="mono" style="text-align: center; color: var(--ink-faint)">
+          →
+        </td>
+        <td class="mono">{{ sample.converted | truncate(40, true, '…') }}</td>
+        {% else %}
+        <td colspan="3" class="muted" style="font-size: 12px">
+          No sample available
+        </td>
+        {% endif %}
+      </tr>
+
+      {% for s in changes[1:] %}
+      <tr>
+        <td class="mono" style="color: var(--ink-muted)">
+          {{ s.original | truncate(40, true, '…') }}
+        </td>
+        <td class="mono" style="text-align: center; color: var(--ink-faint)">
+          →
+        </td>
+        <td class="mono">{{ s.converted | truncate(40, true, '…') }}</td>
+      </tr>
+      {% endfor %} {% if item.unconverted_values %}
+      <tr class="detail-row">
+        <td colspan="5">
+          <span class="detail-label">Failed Values</span>
+
+          {% for val in item.unconverted_values[:6] %}
+          <span class="variant-chip variant-chip--danger">{{ val }}</span>
+          {% endfor %} {% if item.unconverted_values | length > 6 %}
+          <span class="variant-chip">
+            +{{ item.unconverted_values | length - 6 }} more
+          </span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endif %} {% endfor %}
+    </tbody>
+  </table>
+
+  {% if corrected_columns == 0 %}
+
+  <div class="auto-fix-banner">
+    <span class="auto-fix-banner__icon">✪</span>
+    Automatic correction is available for this issue.
+  </div>
+
+  {% endif %} {% endif %}
+</section>

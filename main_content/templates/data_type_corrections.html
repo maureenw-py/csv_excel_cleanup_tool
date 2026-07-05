@@ -1,0 +1,153 @@
+{% set total_cols = resolution_report | length %} {% set converted_cols =
+  resolution_report.values() | selectattr('status', 'eq', 'auto-resolved') |
+  list | length %} {% set proposed_cols = resolution_report.values() |
+  selectattr('action_taken', 'eq', 'proposed') | list | length %} {% set
+  skipped_cols = resolution_report.values() | selectattr('action_taken', 'eq',
+  'skipped') | list | length %} {% set has_issues = total_cols > 0 %}
+
+{% set has_unconverted = false %}
+{% for info in resolution_report.values() %}
+  {% if info.unconverted_values is not none and info.unconverted_values | length > 0 %}
+    {% set has_unconverted = true %}
+  {% endif %}
+{% endfor %}
+  
+<section class="report-section" id="{{ section_id }}">
+  <div class="section-header">
+    <span class="section-index">{{ number }}</span>
+    <h2 class="section-title">{{ title }}</h2>
+  
+    <div style="margin-left: auto;">
+  
+      {% if not has_issues %}
+      <span class="badge badge--ok">No Issues</span>
+  
+      {% else %}
+      <span class="badge badge--warn top-badge">
+        {{ total_cols }} Column{{ 's' if total_cols != 1 }} Affected
+      </span>
+  
+        {% if proposed_cols > 0 or skipped_cols > 0 %}
+        <span class="badge badge--warn">Requires Review</span>
+        {% else %}
+        <span class="badge badge--ok">Auto-Resolved</span>
+        {% endif %}
+  
+      {% endif %}
+  
+    </div>
+  </div>
+
+  {% if not has_issues %}
+  <div class="empty-state">
+    <span class="empty-state__icon">✓ </span>
+    No type conflicts detected. All column types align with their inferred data
+    types.
+  </div>
+
+  {% else %}
+
+  <div class="summary-bar">
+    <div class="summary-stat">
+      <span class="summary-stat__label">Conflicts Found</span>
+      <span
+        class="summary-stat__value {{ 'is-warn' if total_cols > 0 else 'is-ok' }}"
+        >{{ total_cols }}</span
+      >
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat__label">Converted</span>
+      <span class="summary-stat__value is-ok">{{ converted_cols }}</span>
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat__label">Proposed</span>
+      <span
+        class="summary-stat__value {{ 'is-warn' if proposed_cols > 0 else 'is-ok' }}"
+        >{{ proposed_cols }}</span
+      >
+    </div>
+    
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 18%">Column</th>
+        <th style="width: 14%">Excel Type</th>
+        <th style="width: 6%"></th>
+        <th style="width: 18%">Detected Type</th>
+        <th style="width: 18%">Confidence</th>
+        {% if has_unconverted %}
+        <th style="width: 13%">Unconverted</th>
+        {% endif %}
+        <th style="width: 13%">Action</th>
+      </tr>
+    </thead>
+    <tbody">
+      {% for col, info in resolution_report.items() %} {% set audit =
+      info.conversion_audit if info.conversion_audit is defined else none %} {%
+      set changed = audit.total_changed if audit is defined and
+      audit.total_changed is defined else 0 %} {% set unconverted =
+      info.unconverted_values if info.unconverted_values is not none else [] %}
+      {% set conf_pct = (info.confidence) | round | int %}
+      <tr>
+        <td class="mono">{{ col }}</td>
+        <td class="mono muted">{{ info.excel_type | capitalize}}</td>
+        <td class="mono" style="text-align: center; color: var(--ink-faint)">
+          →
+        </td>
+        <td class="mono">{{ info.detected_type | capitalize}}</td>
+        <td>
+          <div class="conf-wrap">
+            <div class="conf-bar">
+              <div
+                class="conf-bar__fill {% if conf_pct >= 80 %}is-high {% elif conf_pct >= 50 %}is-mid {% else %}is-low{% endif %}"
+                style="width:{{ conf_pct }}%"
+              ></div>
+            </div>
+            <span class="conf-label">{{ conf_pct }}%</span>
+          </div>
+        </td>
+
+        {% if has_unconverted %}
+        <td class="mono {{ 'muted' if unconverted | length == 0 }}">
+          {% if unconverted | length > 0 %}
+          <span style="color: var(--danger)"
+            >{{ "{:,}".format(unconverted | length) }} values</span
+          >
+          {% else %}—{% endif %}
+        </td>
+        {% endif %}
+
+        <td>
+          <span
+            class="badge {% if info.status == 'auto-resolved' %}badge--ok {% elif info.action_taken == 'proposed' %}badge--warn {% else %}badge--neutral{% endif %}"
+          >
+            {{ info.action_taken }}
+          </span>
+        </td>
+      </tr>
+
+      {% if unconverted %}
+      <tr class="detail-row">
+        <td colspan="{{ 8 if has_unconverted else 7 }}">
+          <span class="detail-label">Unconverted values:</span>
+          {% for v in unconverted[:8] %}
+          <span class="variant-chip variant-chip--danger">{{ v }}</span>
+          {% endfor %} {% if unconverted | length > 8 %}
+          <span class="muted" style="font-size: 11px; margin-left: 0.25rem"
+            >+{{ unconverted | length - 8 }} more</span
+          >
+          {% endif %}
+        </td>
+      </tr>
+      {% endif %} {% endfor %}
+    </tbody>
+  </table>
+  {% if proposed_cols > 0 or skipped_cols > 0 %}
+  <div class="auto-fix-banner">
+    <span class="auto-fix-banner__icon">✪</span>
+    Automatic correction is available for this issue.
+  </div>
+  {% endif %} {% endif %}
+</section>

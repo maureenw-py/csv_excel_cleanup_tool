@@ -1,0 +1,95 @@
+{% set total_issues = report | length %} {% set total_outliers = report.values()
+| sum(attribute='invalid_count') %}
+<section class="report-section" id="{{ section_id }}">
+  <div class="section-header">
+    <span class="section-index">{{ number }}</span>
+    <h2 class="section-title">{{ title }}</h2>
+
+    <div style="margin-left: auto; display: flex">
+      {% if total_issues == 0 %}
+      <span class="badge badge--ok">No Issues</span>
+
+      {% else %}
+      <span class="badge badge--danger top-badge">
+        {{ total_issues }} Column{{ 's' if total_issues != 1 }} Affected
+      </span>
+      <span class="badge badge--warn">Requires Review</span>
+
+      {% endif %}
+    </div>
+  </div>
+
+  {% if total_issues == 0 %}
+
+  <div class="empty-state">
+    <span class="empty-state__icon">✓ </span>
+    No statistical outliers detected.
+  </div>
+
+  {% else %}
+
+  <div class="summary-bar">
+    <div class="summary-stat">
+      <span class="summary-stat__label">Affected Columns</span>
+      <span class="summary-stat__value is-danger"> {{ total_issues }} </span>
+    </div>
+
+    <div class="summary-stat">
+      <span class="summary-stat__label">Total Outliers</span>
+      <span class="summary-stat__value is-danger">
+        {{ "{:,}".format(total_outliers) }}
+      </span>
+    </div>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 25%">Column</th>
+        <th style="width: 15%">Count</th>
+        <th style="width: 25%">Impact</th>
+        <th style="width: 35%">Sample</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for col, item in report.items() %}
+      <tr>
+        <td class="mono">{{ col }}</td>
+
+        <td class="mono">{{ item.invalid_count }}</td>
+
+        <td>
+          <div class="progress-wrap">
+            <span
+              class="progress-label {% if item.invalid_percentage < 5 %}is-low {% elif item.invalid_percentage < 10 %}is-mid {% else %}is-high{% endif %}"
+              >{{ item.invalid_percentage }}%</span
+            >
+          </div>
+        </td>
+
+        <td>
+          {% if item.sample_rows %} {% set first = item.sample_rows[0] %}
+          <span class="variant-chip variant-chip--danger">
+            {{ first.values() | list | first }}
+          </span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="plot-container">
+    <div class="plot-label">Most Affected Column — Outlier Distribution</div>
+
+    {% if plots.statistical %}
+    <div class="plot-panel">{{ plots.statistical | safe }}</div>
+  </div>
+  {% endif %}
+  <div class="auto-fix-banner">
+    <span class="auto-fix-banner__icon">✪</span>
+    Automatic correction is available for this issue.
+  </div>
+  {% endif %}
+</section>

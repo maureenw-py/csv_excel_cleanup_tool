@@ -1,0 +1,153 @@
+{% set has_issues = report.formatting_count > 0 or report.duplicate_count > 0 %}
+{% set formatting_details = report.formatting_details if
+report.formatting_details else [] %} {% set duplicate_details =
+report.duplicate_details if report.duplicate_details else [] %} {% set has_dupes
+= report.duplicate_count > 0 %}{% set total_issues = report.duplicate_count +
+report.formatting_count %}
+
+<section class="report-section" id="{{ section_id }}">
+  <div class="section-header">
+    <span class="section-index">{{ number }} </span>
+    <h2 class="section-title">{{ title }}</h2>
+    <div style="margin-left: auto; display: flex">
+      {% if not has_issues %}
+      <span class="badge badge--ok">No Issues</span>
+      {% else %}
+      <span class="badge badge--warn top-badge"
+        >{{ total_issues }} Header{{ 's' if total_issues != 1 }} Affected</span
+      >
+      {% endif %} {% if has_issues %} {% if report.status == 'auto-resolved' %}
+      <span class="badge badge--ok">Auto-Resolved</span>
+      {% else %}
+      <span class="badge badge--warn">Requires Review</span>
+      {% endif %} {% endif %}
+    </div>
+  </div>
+
+  {% if not has_issues %}
+  <div class="empty-state">
+    <span class="empty-state__icon">✓ </span>
+    No header issues detected. All column names are valid and unique.
+  </div>
+
+  {% else %}
+  <div class="summary-bar">
+    <div class="summary-stat">
+      <span class="summary-stat__label">Headers Affected</span>
+      <span
+        class="summary-stat__value {{ 'is-warn' if report.affected | length > 0 else 'is-ok' }}"
+      >
+        {{ report.affected | length }}
+      </span>
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat__label">Formatting Issues</span>
+      <span
+        class="summary-stat__value {{ 'is-warn' if report.formatting_count > 0 else 'is-ok' }}"
+      >
+        {{ report.formatting_count }}
+      </span>
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat__label">Duplicates</span>
+      <span
+        class="summary-stat__value {{ 'is-warn' if report.duplicate_count > 0 else 'is-ok' }}"
+      >
+        {{ report.duplicate_count }}
+      </span>
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat__label">Action Taken</span>
+      <span
+        class="summary-stat__value"
+        style="font-size: 14px; padding-top: 4px"
+      >
+        <span
+          class="badge {{ 'badge--ok' if report.action_taken == 'cleaned' else 'badge--warn' }}"
+        >
+          {{ report.action_taken }}
+        </span>
+      </span>
+    </div>
+  </div>
+
+  {% if formatting_details %}
+  <div class="subsection-label">Issue Table</div>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 5%">#</th>
+        <th style="width: {{ '40%' if has_dupes else '45%' }}">
+          Original Name
+        </th>
+        <th style="width: 5%"></th>
+        <th style="width: {{ '40%' if has_dupes else '45%' }}">
+          Standardised Name
+        </th>
+        {% if has_dupes %}
+        <th style="width: 10%">Duplicate</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in formatting_details %} {% set is_dupe = item.proposed in
+      (duplicate_details | map(attribute='column') | list) or item.original in
+      (duplicate_details | map(attribute='column') | list) %}
+      <tr>
+        <td class="mono muted">{{ loop.index }}</td>
+        <td class="mono" style="color: var(--danger)">{{ item.original }}</td>
+        <td class="mono" style="text-align: center; color: var(--ink-faint)">
+          →
+        </td>
+        <td class="mono" style="color: var(--ok)">{{ item.proposed }}</td>
+        {% if has_dupes %}
+        <td>
+          {% if is_dupe %}
+          <span class="badge badge--warn">Yes</span>
+          {% else %}
+          <span class="muted" style="font-family: var(--mono); font-size: 11px"
+            >—</span
+          >
+          {% endif %}
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %} {% if duplicate_details %}
+  <p class="subsection-label" style="margin-top: 1.4rem">
+    Duplicate Resolution
+  </p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 5%">#</th>
+        <th style="width: 42%">Duplicate Column</th>
+        <th style="width: 5%"></th>
+        <th style="width: 42%">Renamed To</th>
+        <th style="width: 6%"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in duplicate_details %}
+      <tr>
+        <td class="mono muted">{{ loop.index }}</td>
+        <td class="mono" style="color: var(--warn)">{{ item.column }}</td>
+        <td class="mono" style="text-align: center; color: var(--ink-faint)">
+          →
+        </td>
+        <td class="mono" style="color: var(--ok)">{{ item.proposed }}</td>
+        <td>
+          <span class="badge badge--warn">dupe</span>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %} {% if report.status == 'requires review' %}
+  <div class="auto-fix-banner">
+    Automatic correction is available for this issue.
+  </div>
+  {% endif %} {% endif %}
+</section>

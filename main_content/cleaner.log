@@ -1,0 +1,20 @@
+2026-07-05 15:52 - check_headers - INFO - Header analysis started
+2026-07-05 15:52 - check_headers - INFO - Header analysis completed
+2026-07-05 15:52 - check_rows - INFO - Row analysis started
+2026-07-05 15:52 - check_rows - INFO - Deduplication completed
+2026-07-05 15:52 - check_rows - INFO - Row standardisation completed
+2026-07-05 15:52 - correct_data_types - INFO - Data type comparison started
+2026-07-05 15:52 - correct_data_types - INFO - Data type detection completed
+2026-07-05 15:52 - correct_data_types - INFO - Data type extraction completed
+2026-07-05 15:52 - correct_data_types - INFO - Data type comparison complete
+2026-07-05 15:52 - missing - INFO - Missing data analysis started
+2026-07-05 15:52 - missing - INFO - Missing data analysis completed
+2026-07-05 15:52 - validation - INFO - Validation started
+2026-07-05 15:52 - validation - INFO - Validation completed
+2026-07-05 15:52 - outliers - INFO - Outlier detection started
+2026-07-05 15:52 - outliers - INFO - Outlier detection completed
+2026-07-05 15:52 - root - INFO - Processed workbook and audit report generation started.
+2026-07-05 15:52 - root - INFO - Processed workbook and audit report generation completed.
+2026-07-05 15:52 - root - INFO - 
+Cleaned file written to: cleaned_data/practice_single_clean.xlsx
+2026-07-05 15:52 - root - INFO - PDF report written to: practice_single_audit_report

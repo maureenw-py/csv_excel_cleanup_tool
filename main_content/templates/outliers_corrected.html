@@ -1,0 +1,118 @@
+{% set total_fixed = fixed_stat | length if fixed_stat else 0 %}
+
+<section class="report-section" id="{{ section_id }}">
+  <div class="section-header">
+    <span class="section-index">{{ number }} </span>
+    <h2 class="section-title">{{ title }}</h2>
+    <span class="badge badge--ok" style="margin-left: auto">
+      {{ total_fixed }} Column{{ 's' if total_fixed != 1 }} Corrected
+    </span>
+  </div>
+
+  <div class="summary-bar">
+    <div class="summary-stat">
+      <span class="summary-stat__label">Statistical</span>
+      <span class="summary-stat__value is-ok">{{ total_fixed }}</span>
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat__label">Action</span>
+      <span
+        class="summary-stat__value"
+        style="font-size: 13px; padding-top: 4px"
+      >
+        {% if fixed_stat %} {% set actions = [] %} {% for col, item in
+        fixed_stat.items() %} {% if item.action not in actions %}{% set _ =
+        actions.append(item.action) %}{% endif %} {% endfor %} {{ actions |
+        join(' / ') | title }} {% else %} — {% endif %}
+      </span>
+    </div>
+  </div>
+
+  {% if total_fixed %}
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 22%">Column</th>
+        <th style="width: 12%">Action</th>
+        <th style="width: 18%">Impact</th>
+        <th style="width: 48%">Sample Changes</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for col, item in fixed_stat.items() %}
+      <tr>
+        <td class="mono">{{ col }}</td>
+
+        <td>
+          <span class="badge badge--neutral">{{ item.action }}</span>
+        </td>
+
+        <td>
+          <div class="progress-wrap">
+            <div class="progress-bar">
+              <div
+                class="progress-bar__fill {% if item.invalid_percentage < 5 %}is-low{% elif item.invalid_percentage < 20 %}is-mid{% else %}is-high{% endif %}"
+                style="width: {{ item.invalid_percentage }}%"
+              ></div>
+            </div>
+            <span class="progress-label"
+              >{{ "%.1f" | format(item.invalid_percentage) }}%</span
+            >
+          </div>
+        </td>
+
+        <td>
+          {% for change in item.changes[:1] %}
+          <span class="variant-chip variant-chip--danger"
+            >{{ change.old }}</span
+          >
+          <span class="arrow">→</span>
+          {% if change.new is none %}
+          <span class="variant-chip">removed</span>
+          {% else %}
+          <span class="variant-chip">{{ change.new }}</span>
+          {% endif %} {% if not loop.last %}&nbsp;&nbsp;{% endif %} {% endfor %}
+          {% if item.changes | length > 1 %}
+          <span class="variant-chip" style="margin-left: 2px">
+            +{{ item.changes | length - 1 }} more
+          </span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if plots_before.statistical or plots_after.statistical %}
+  <div class="correction-plot-row">
+    <div class="correction-plot-panel">
+      <div class="correction-plot-panel__label">Before</div>
+      {% if plots_before.statistical %}
+      <div class="plot-panel">{{ plots_before.statistical | safe }}</div>
+      {% else %}
+      <div class="correction-plot-panel__empty">No plot available</div>
+      {% endif %}
+    </div>
+
+    <div class="correction-plot-divider">
+      <span class="correction-plot-divider__arrow">→</span>
+    </div>
+
+    <div class="correction-plot-panel">
+      <div class="correction-plot-panel__label">After</div>
+      {% if plots_after.statistical %}
+      <div class="plot-panel">{{ plots_after.statistical | safe }}</div>
+      {% else %}
+      <div class="correction-plot-panel__empty">No plot available</div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %} {% endif %}
+
+  <div class="action-row">
+    <span class="action-row__label">Outcome</span>
+    <span class="badge badge--ok">Outliers corrected</span>
+  </div>
+</section>

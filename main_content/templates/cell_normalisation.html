@@ -1,0 +1,176 @@
+{% set issue_cols = report.issues | length %} {% set casing_cols =
+report.casing_inconsistencies | length %} {% set total_cells = report.issues |
+sum(attribute='issue_count') %} {% set has_issues = issue_cols > 0 or
+casing_cols > 0 %}
+
+<section class="report-section" id="{{ section_id }}">
+  <div class="section-header">
+    <span class="section-index">{{ number }}</span>
+    <h2 class="section-title">{{ title }}</h2>
+
+    <div style="margin-left: auto; display: flex">
+      {% if not has_issues %}
+      <span class="badge badge--ok">No Issues</span>
+      {% else %}
+      <span class="badge badge--warn top-badge">
+        {{ issue_cols + casing_cols }} Column{{ 's' if (issue_cols +
+        casing_cols) != 1 }} Affected
+      </span>
+
+      {% if report.status == "auto-resolved" %}
+      <span class="badge badge--ok">Auto-Resolved</span>
+      {% else %}
+      <span class="badge badge--warn">Requires Review</span>
+      {% endif %} {% endif %}
+    </div>
+  </div>
+
+  {% if not has_issues %}
+  <div class="empty-state">
+    <span class="empty-state__icon">✓ </span>
+    No text quality issues found.
+  </div>
+
+  {% else %}
+
+  <div class="summary-bar">
+    <div class="summary-stat">
+      <span class="summary-stat__label">Affected Columns</span>
+      <span class="summary-stat__value">{{ issue_cols + casing_cols }}</span>
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat__label">Whitespace Issues</span>
+      <span
+        class="summary-stat__value {{ 'is-warn' if issue_cols > 0 else 'is-ok' }}"
+        style="font-size: 16px; padding-top: 4px"
+      >
+        {{ issue_cols }} column{{ 's' if issue_cols != 1 }}
+      </span>
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat__label">Casing Conflicts</span>
+      <span
+        class="summary-stat__value {{ 'is-warn' if casing_cols > 0 else 'is-ok' }}"
+        style="font-size: 16px; padding-top: 4px"
+      >
+        {{ casing_cols }} column{{ 's' if casing_cols != 1 }}
+      </span>
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat__label">Total Cells Affected</span>
+      <span
+        class="summary-stat__value {{ 'is-warn' if total_cells > 0 else 'is-ok' }}"
+        >{{ "{:,}".format(total_cells) }}</span
+      >
+    </div>
+  </div>
+
+  {% if issue_cols > 0 %}
+  <div class="notes-block">
+    <p>
+      <strong>Note:</strong>
+      For readability, spaces in the sample values below are represented by dots
+      ('·'). This makes whitespace issues, such as repeated or trailing spaces,
+      easier to see.
+    </p>
+  </div>
+  <br />
+  {% endif %} {% if report.issues %}
+
+  <p class="subsection-label">Whitespace Issues</p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 18%">Column</th>
+        <th style="width: 10%">Cells</th>
+        <th style="width: 33%">Sample — Before</th>
+        <th style="width: 6%"></th>
+        <th style="width: 33%">Sample — After</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in report.issues %} {% set sample = item.samples[0] if
+      item.samples else none %}
+      <tr>
+        <td class="mono" rowspan="{{ [item.samples | length, 1] | max }}">
+          {{ item.column }}
+        </td>
+        <td
+          class="mono"
+          rowspan="{{ [item.samples | length, 1] | max }}"
+          style="color: var(--ink-muted)"
+        >
+          {{ "{:,}".format(item.issue_count) }}
+        </td>
+        {% if sample %}
+        <td class="mono" style="color: var(--ink-muted)">
+          {{ sample.original | truncate(40, true, '…') }}
+        </td>
+        <td class="mono" style="text-align: center; color: var(--ink-faint)">
+          →
+        </td>
+        <td class="mono">{{ sample.proposed | truncate(40, true, '…') }}</td>
+        {% else %}
+        <td colspan="3" class="muted" style="font-size: 12px">
+          No sample available
+        </td>
+        {% endif %}
+      </tr>
+      {% for s in item.samples[1:] %}
+      <tr>
+        <td class="mono" style="color: var(--ink-muted)">
+          {{ s.original | truncate(40, true, '…') }}
+        </td>
+        <td class="mono" style="text-align: center; color: var(--ink-faint)">
+          →
+        </td>
+        <td class="mono">{{ s.proposed | truncate(40, true, '…') }}</td>
+      </tr>
+      {% endfor %} {% endfor %}
+    </tbody>
+  </table>
+  {% endif %} {% if report.casing_inconsistencies %}
+  <p
+    class="subsection-label"
+    {%
+    if
+    report.issues
+    %}style="margin-top:1.4rem"
+    {%
+    endif
+    %}
+  >
+    Casing Inconsistencies
+  </p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 20%">Column</th>
+        <th style="width: 25%">Normalised Value</th>
+        <th>Variants Found</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for col_report in report.casing_inconsistencies %} {% for item in
+      col_report.inconsistencies %}
+      <tr>
+        <td class="mono {% if not loop.first %}muted{% endif %}">
+          {% if loop.first %}{{ col_report.column }}{% endif %}
+        </td>
+        <td class="mono">{{ item.normalized }}</td>
+        <td>
+          {% for v in item.variants %}
+          <span class="variant-chip">{{ v }}</span>
+          {% endfor %}
+        </td>
+      </tr>
+      {% endfor %} {% endfor %}
+    </tbody>
+  </table>
+  {% if report.status != "auto-resolved" %}
+  <div class="auto-fix-banner">
+    <span class="auto-fix-banner__icon">✪</span>
+    Automatic correction is available for this issue.
+  </div>
+  {% endif %} {% endif %}{% endif %}
+</section>

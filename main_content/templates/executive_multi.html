@@ -1,0 +1,65 @@
+<div
+  class="report-section report-section--parent break-before-page"
+  id="{{ section_id }}"
+>
+  <div class="section-header section-header--parent">
+    <h2>{{ number }} {{ title }}</h2>
+  </div>
+
+  <div class="r-stats">
+    <div class="r-stat">
+      <span class="r-stat-label">Total Score</span>
+      <div class="r-stat-big {{ overall_health_class }}">
+        {{ overall_score | round | int }}
+      </div>
+    </div>
+    <div class="r-stat">
+      <span class="r-stat-label">Overall Health</span>
+      <span class="big-badge {{ overall_badge_class }}"
+        >{{ overall_health_label }}</span
+      >
+    </div>
+    <div class="r-stat">
+      <span class="r-stat-label">Datasets Reviewed</span>
+      <div class="r-stat-count">{{ sheets | length }}</div>
+    </div>
+  </div>
+
+  <div class="scope-label">Dataset Scores</div>
+
+  <div class="r-bars">
+    {% for sheet in sheets %}
+    <div class="r-bar-row">
+      <span class="r-bar-name">{{ sheet.name }}</span>
+      <div class="r-bar-track">
+        <div
+          class="r-bar-fill {{ sheet.health_class }}"
+          style="width: {{ sheet.score | round | int }}%"
+        ></div>
+      </div>
+      <span class="r-bar-val {{ sheet.health_class }}"
+        >{{ sheet.score | round | int }}</span
+      >
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="scope-label">Issues Across Datasets</div>
+
+  <div class="r-issues">
+    {% for issue, pct in overall_pcts.items() %} {% set sev =
+    pct_fill_class(pct) %}
+    <div class="r-issue">
+      <div class="r-issue-bar r-issue-bar--{{ sev }}"></div>
+      <div class="r-issue-pct r-issue-pct--{{ sev }}">
+        {{ (pct * 100) | round(1) }}%
+      </div>
+      <div class="r-issue-label">{{ issue_labels.get(issue, issue) }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="scope-label">Summary</div>
+
+  <p class="r-summary">{{ summary }}</p>
+</div>
